@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+runtime/**
+!runtime/paper/
+!runtime/paper/*.csv
+!runtime/live/
+!runtime/live/*.csv
+dist/
+.venv/
+.idea/
+.vscode/
+*.pyc
+.env
+shoonya_token.json
+*.log
+

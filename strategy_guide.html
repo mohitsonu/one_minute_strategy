@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>One-Minute CE/PE Strategy - Plain-English Guide</title>
+  <style>
+    @page { size: A4; margin: 16mm 17mm 17mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #172638; font: 10.3pt/1.43 Arial, Helvetica, sans-serif; }
+    h1, h2, h3, p, ul { margin-top: 0; }
+    h1 { color: #122f52; font-size: 25pt; line-height: 1.12; margin-bottom: 5mm; }
+    h2 { color: #153e67; font-size: 16pt; margin-bottom: 3mm; border-bottom: 1.4px solid #9cb9d1; padding-bottom: 2mm; }
+    h3 { color: #194d72; font-size: 11.5pt; margin-bottom: 1.8mm; }
+    p { margin-bottom: 3mm; }
+    ul { padding-left: 6mm; margin-bottom: 4mm; }
+    li { margin-bottom: 2.4mm; padding-left: 0.8mm; }
+    li::marker { color: #167d9c; }
+    strong { color: #153e67; }
+    code { font: 9pt Consolas, 'Courier New', monospace; background: #edf4f8; padding: 0.4mm 1mm; border-radius: 2px; }
+    .page { page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .eyebrow { color: #137995; font-size: 9pt; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 3mm; }
+    .subtitle { color: #4a6176; font-size: 12pt; margin-bottom: 7mm; }
+    .callout { background: #e8f5f7; border-left: 4px solid #12849a; padding: 3mm 4mm; margin: 4mm 0 5mm; }
+    .warning { background: #fff3e3; border-left: 4px solid #cf8325; padding: 3mm 4mm; margin: 4mm 0 5mm; }
+    .soft { background: #f2f6fa; padding: 3mm 4mm; margin: 3mm 0 5mm; border-radius: 3px; }
+    .tiny { font-size: 8.3pt; color: #566a7b; }
+    .small { font-size: 9pt; }
+    .step { display: flex; gap: 3mm; margin: 3mm 0 4mm; page-break-inside: avoid; }
+    .badge { flex: 0 0 7mm; height: 7mm; border-radius: 50%; background: #167d9c; color: white; text-align: center; line-height: 7mm; font-size: 9pt; font-weight: bold; }
+    .step-body { flex: 1; }
+    .cmd { display: block; background: #122f52; color: white; border-radius: 3px; padding: 2.5mm 3mm; margin: 2mm 0 4mm; font: 8pt/1.35 Consolas, 'Courier New', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .two-col > div { min-width: 0; }
+    .footer { border-top: 1px solid #b7c9d8; margin-top: 6mm; padding-top: 2mm; color: #64788a; font-size: 8pt; }
+    a { color: #126a89; text-decoration: none; overflow-wrap: anywhere; }
+    .nowrap { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <section class="page">
+    <div class="eyebrow">Simple guide · Paper trading</div>
+    <h1>One-minute CE/PE strategy</h1>
+    <p class="subtitle">A plain-English guide to what the program does and how to run it.</p>
+
+    <div class="callout">
+      <strong>The short version</strong>
+      <ul>
+        <li>At <strong>9:15:10 AM IST</strong>, the paper program buys one lot of a call option (CE) and one lot of a put option (PE).</li>
+        <li>Every ten seconds, it may add one to five lots to a profitable side, depending on profit strength and the configured risk limits.</li>
+        <li>At <strong>9:16:10 AM IST</strong>, it tries to sell every lot it bought.</li>
+      </ul>
+    </div>
+
+    <h2>What do these words mean?</h2>
+    <ul>
+      <li><strong>Index:</strong> the market number being watched. The current setup uses NIFTY.</li>
+      <li><strong>CE (call):</strong> an option that often becomes more valuable when the index rises.</li>
+      <li><strong>PE (put):</strong> an option that often becomes more valuable when the index falls.</li>
+      <li><strong>ATM strike:</strong> the available option strike nearest to the index price at entry.</li>
+      <li><strong>Lot:</strong> the exchange's fixed bundle of option units. The program reads the lot size; it is not a fixed number in this guide.</li>
+      <li><strong>Premium:</strong> the price paid for one option unit. Total buy cost is premium × units in a lot.</li>
+      <li><strong>Bid and ask:</strong> the bid is the price a buyer currently offers you; the ask is the price a seller asks from you. Buying normally costs the ask; selling normally receives the bid.</li>
+    </ul>
+
+    <div class="warning">
+      <strong>Important:</strong> There is no promise that CE or PE will be profitable after ten seconds. Both can show a loss. The program simply skips an add when a side is not profitable.
+    </div>
+    <div class="footer">The program's default mode is a simulation using live Shoonya quotes. It does not send real orders.</div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">The exact rules</div>
+    <h2>What happens during the minute?</h2>
+    <ul>
+      <li><strong>9:15:10:</strong> Read a fresh index quote, choose the nearest ATM strike and nearest expiry, then buy <strong>1 CE lot + 1 PE lot</strong> at the same strike and expiry in paper mode.</li>
+      <li><strong>9:15:20:</strong> Check CE and PE. Add 1 to 5 lots to each side whose current bid is above that side's average buy price, subject to the paper risk limits.</li>
+      <li><strong>9:15:30, 9:15:40, 9:15:50, 9:16:00:</strong> Repeat that same check. Each check uses the updated average buy price after earlier additions.</li>
+      <li><strong>9:16:10:</strong> Send sell orders for all filled CE and PE lots. There are <strong>five chances to add</strong>, then the exit signal.</li>
+    </ul>
+
+    <div class="soft">
+      <h3>How the program decides to add</h3>
+      <ul>
+        <li>A profitable side starts with 1 add lot. Each complete 2% price gain above its average buy price earns one more lot, up to 5 lots at that check.</li>
+        <li>If both are profitable, the risk budget first reserves 1 lot for <strong>each</strong>; any extra affordable lots go to the stronger side first.</li>
+        <li>If neither is profitable, add nothing.</li>
+        <li>Total premium is capped at 50% of the ₹4,00,000 paper capital, one leg at 30%, and additions in one check at 10%.</li>
+        <li>If combined open loss reaches 2% of paper capital, no new lots are added. Existing positions still exit through the normal exit process.</li>
+      </ul>
+    </div>
+
+    <h2>A simple example</h2>
+    <ul>
+      <li>Suppose one CE lot was bought at <strong>₹100 per unit</strong>. One PE lot was bought at <strong>₹90 per unit</strong>.</li>
+      <li>At 9:15:20, the CE bid is ₹105 and the PE bid is ₹85. CE is 5% above its ₹100 buy price, so the dynamic rule requests three CE lots if the risk budget permits. PE is below its ₹90 buy price, so it does not add PE.</li>
+      <li>Suppose three new CE lots fill at ₹106. The average CE buy price is now <strong>₹104.50</strong>: (₹100 + (3 × ₹106)) ÷ 4.</li>
+      <li>At the next check, a CE bid of ₹101 is below the new ₹104.50 average, so the program does not add CE.</li>
+    </ul>
+    <p class="tiny">Example prices are made up to explain the rule. “Profitable” means gross profit at the displayed bid, before brokerage, taxes, and any difference between a quote and a real fill.</p>
+    <div class="footer">The selected strike and expiry stay the same for the whole minute.</div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Running the program</div>
+    <h2>The easiest paper-mode steps</h2>
+    <div class="step"><div class="badge">1</div><div class="step-body"><strong>Have the PC ready.</strong> Keep Windows signed in, the PC awake, and the internet working. Shoonya login details are read from the companion broker project's private <code>.env</code> file.</div></div>
+    <div class="step"><div class="badge">2</div><div class="step-body"><strong>Check the setup.</strong> Open PowerShell and run the command below. It checks files and settings. It does not log in or place orders.</div></div>
+    <div class="cmd">.\.venv\Scripts\python.exe .\run_strategy.py --check</div>
+    <div class="step"><div class="badge">3</div><div class="step-body"><strong>For the normal 9:15 session:</strong> before <strong>9:10:10 AM IST</strong>, double-click <code>START_STRATEGY.bat</code>. Leave its window open. It prepares, waits for the entry signal, then runs the one-minute paper strategy.</div></div>
+    <div class="step"><div class="badge">4</div><div class="step-body"><strong>Read the result.</strong> The window reports the session status. Trade files appear under <code>runtime\paper</code>. A normal session will not enter a second time on the same day.</div></div>
+
+    <h2>Want an immediate practice run?</h2>
+    <ul>
+      <li>During market hours, double-click <code>TEST_NOW.bat</code>. It schedules a paper entry a few seconds after login and uses the same five checks over one minute.</li>
+      <li>If the normal 9:15 entry was missed, wait until that process has ended. Check that its paper orders are settled. <code>TEST_NOW.bat</code> starts a <strong>new minute from the current time</strong>; it cannot recreate the 9:15 market.</li>
+      <li>The program refuses a practice run if an earlier paper order is still open or its paper position is not flat.</li>
+      <li>In PowerShell, the equivalent command is:</li>
+    </ul>
+    <div class="cmd">.\.venv\Scripts\python.exe .\run_strategy.py --paper --test-now</div>
+
+    <h2>Automatic daily preparation</h2>
+    <ul>
+      <li>The optional Windows task is named <strong>Opening Straddle Paper Strategy</strong>. It starts when you sign in and prepares the paper session at about 9:10:10 AM IST on weekdays.</li>
+      <li>Check whether it is running in Task Scheduler. If its state is <strong>Ready</strong>, it is not currently waiting in the background. You can start it with the command below.</li>
+    </ul>
+    <div class="cmd">Start-ScheduledTask -TaskName 'Opening Straddle Paper Strategy'</div>
+    <div class="footer">Use a normal manual run or the automatic launcher. The program has a lock to prevent two strategy processes from trading at once.</div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Money, results, and limits</div>
+    <h2>What does “paper mode” mean?</h2>
+    <ul>
+      <li>Shoonya supplies live quotes and option contract information. Buys and sells are <strong>simulated on this PC</strong>. Paper mode does not create a real broker position.</li>
+      <li>The program starts with <strong>₹4,00,000 of virtual capital</strong>. This is a paper limit, not money taken from your account.</li>
+      <li>The paper entry is one CE lot and one PE lot. A successful dynamic add can be one to five lots, but the ₹4,00,000 paper capital and configured exposure limits can reduce or stop it.</li>
+      <li>For larger paper orders, the simulator uses visible quantities at up to five bid or ask prices. It may fill only part of an order. Real orders can fill differently.</li>
+      <li>The program may skip an add if quotes arrive late, a buy does not fill, or the virtual capital check fails.</li>
+    </ul>
+
+    <h2>How to read the saved files</h2>
+    <ul>
+      <li><code>runtime\paper\trades-YYYY-MM-DD.csv</code> lists <strong>every filled paper buy and sell</strong>, one row per order, in actual fill-time order. The <code>buy_price</code> column is used only for BUY rows and <code>sell_price</code> only for SELL rows. A SELL row also shows its average buy cost in <code>average_buy_price_for_sell</code>. It includes normal, recovery, and practice sessions.</li>
+      <li><strong>Action</strong> says BUY or SELL. <strong>Purpose</strong> tells you whether it was the first buy, an addition, a planned exit, or a recovery. <strong>Quantity</strong> is the number of option units filled.</li>
+      <li><strong>Gross realized P&amp;L</strong> on a sell is sale value minus the average cost of the units sold. It is before charges. The separate <code>leg-summary-YYYY-MM-DD.csv</code> has one summary row per completed CE or PE leg.</li>
+      <li>The <code>session-YYYY-MM-DD.json</code> file stores the detailed session state. The <code>events-YYYY-MM-DD.jsonl</code> file records checks and order events. Practice-run filenames also include a test time.</li>
+    </ul>
+
+    <p class="small"><strong>On screen:</strong> each paper fill prints as “PAPER TRADE”. P&amp;L prints after entry, at each ten-second check, and after exit or recovery. During the trade, it is an estimate using the displayed bid.</p>
+    <p class="tiny">If live mode is enabled later, actual fills from this algo go to <code>runtime\live\trades-YYYY-MM-DD.csv</code>. The read-only <code>--export-live-csv</code> command can fetch today's algo fills. For real trades you place manually, double-click <code>EXPORT_ACCOUNT_TRADES.bat</code> that day; it writes all account fills to <code>runtime\live\account-trades-YYYY-MM-DD.csv</code>. These exports place no orders. Live mode is currently disabled.</p>
+
+    <h2>What could go wrong?</h2>
+    <ul>
+      <li><strong>Both sides can lose.</strong> The index may move too little, or option prices may fall. Buying and selling across the bid–ask gap also costs money.</li>
+      <li><strong>There is no stop-loss order</strong> in this strategy. The planned exit is at 9:16:10, but a slow network or unfilled order can leave a position open longer.</li>
+      <li><strong>Adding a winner increases the money at risk.</strong> A side that is profitable at one check can lose later. Long options can lose their full paid premium.</li>
+      <li><strong>Paper profit is not take-home profit.</strong> The CSV reports gross P&amp;L and does not subtract brokerage, taxes, and other charges.</li>
+    </ul>
+    <div class="footer">The separate live-order mode is disabled in the current configuration.</div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">If something looks wrong</div>
+    <h2>Quick troubleshooting</h2>
+    <ul>
+      <li><strong>“Configuration check passed”:</strong> the local setup check succeeded. It does not prove that Shoonya login or market quotes will work tomorrow.</li>
+      <li><strong>“Another strategy process is already running”:</strong> an automatic or manual copy already holds the process lock. Look at the other window or Task Scheduler.</li>
+      <li><strong>“SAFE STOP”:</strong> a safety check stopped the run or recovery was attempted. Read the message and inspect that day's files in <code>runtime\paper</code>.</li>
+      <li><strong>“URGENT”:</strong> the program could not confirm that every simulated lot was closed. Inspect the paper order file and event journal. For any separately enabled live mode, also inspect Shoonya Order Book and Positions.</li>
+      <li><strong>No trade row:</strong> the entry may have been skipped or failed before both legs filled. Read the session JSON and events JSONL for the reason. If a multi-lot quote lacks depth quantities, the paper order cannot fill.</li>
+      <li><strong>Missed 9:15 entry:</strong> after the first process ends, use <code>TEST_NOW.bat</code> during market hours for a separate practice run. It will stop if the earlier paper session is unsettled.</li>
+      <li><strong>Exit later than 9:16:10:</strong> 9:16:10 is the signal time. Quotes, order requests, and fills take time. The CSV records actual simulated fill times.</li>
+    </ul>
+
+    <h2>Before relying on the next session</h2>
+    <ul>
+      <li>Run <code>--check</code> and confirm the message says the configuration check passed.</li>
+      <li>Confirm <code>strategy_config.json</code> shows NIFTY, <code>paper_initial_lots: 1</code>, 9:15:10 entry, 9:16:10 exit, and <code>live_trading_enabled: false</code>.</li>
+      <li>Make sure the PC will stay on and awake, and that Shoonya login and the internet are available.</li>
+      <li>If using the automatic task, check that it is <strong>Running</strong> before relying on it. If using the manual batch file, open it before 9:10:10 AM IST.</li>
+      <li>Review the paper CSV after the session. Repeat on several days before drawing conclusions from the results.</li>
+    </ul>
+
+    <div class="soft small">
+      <h3>Further reading</h3>
+      <ul>
+        <li>SEBI Investor: <a href="https://investor.sebi.gov.in/understanding_derivatives.html">Understanding derivatives</a>.</li>
+        <li>Options Industry Council: <a href="https://www.optionseducation.org/strategies/all-strategies/long-straddle">Buying a call and a put at the same strike</a>.</li>
+        <li>NSE India: <a href="https://www.nseindia.com/static/products-services/indices-impact-cost">How the bid–ask gap affects trading cost</a>.</li>
+      </ul>
+    </div>
+    <div class="footer">This guide describes the current repository. It explains the rules; it does not promise a profit.</div>
+  </section>
+</body>
+</html>
